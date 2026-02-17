@@ -1,0 +1,73 @@
+{
+  "kind": "build_request",
+  "title": "Hard reset frontend entry point and clean rebuild/redeploy (preserve existing pages/components)",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Create a new frontend entry module (new file under frontend/src/) that mounts the existing app to the existing <div id=\"root\"></div>, using the same provider wiring currently performed in frontend/src/main.tsx (React Query QueryClientProvider + InternetIdentityProvider) and rendering the existing App component unchanged.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Hard reset build.\n\nDo not patch files.\n\nRegenerate the frontend entry point and rebuild from scratch using the existing file structure.\n\nKeep all existing components and pages.\n\nRecompile cleanly and redeploy."
+        ]
+      },
+      "acceptanceCriteria": [
+        "A new entry file exists under frontend/src/ (without deleting existing pages/components).",
+        "The new entry file renders the existing App component and preserves InternetIdentityProvider + React Query provider setup so auth and actor-dependent hooks continue to function.",
+        "The app mounts successfully to #root and loads the existing router/pages (e.g., /landing and /home routes still render as before)."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Update frontend/index.html to use the new entry module instead of /src/main.tsx, without changing the existing DOM mount point (<div id=\"root\"></div>).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Regenerate the frontend entry point and rebuild from scratch using the existing file structure."
+        ]
+      },
+      "acceptanceCriteria": [
+        "frontend/index.html references the new entry file via <script type=\"module\" src=\"/src/<new-entry>.tsx\"></script>.",
+        "The root element remains <div id=\"root\"></div> and the app mounts into it without runtime errors."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Perform a clean rebuild and redeploy ensuring the frontend compiles with no TypeScript or bundler errors, and confirm the deployed app no longer shows a blank/failed boot screen.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Recompile cleanly and redeploy."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Production build completes successfully (no compilation errors).",
+        "Deployed app loads and renders the existing UI (not a blank screen)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not modify frontend/src/main.tsx (platform immutable path).",
+    "Keep all existing components and pages; do not delete or move them.",
+    "Do not introduce visual/layout/styling changes except what is strictly required to rewire the entry point (respect frontend/PHASE2_VISUAL_LOCK.md)."
+  ],
+  "nonGoals": [
+    "Do not refactor existing page/component logic.",
+    "Do not add new product features or new routes.",
+    "Do not change backend behavior or state schema unless required for the clean rebuild (not expected for this request)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}
